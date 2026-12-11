@@ -3,3 +3,5 @@ output/
 __pycache__/
 .venv/
 .mypy_cache/
+*.egg-info/
+.pytest_cache/

@@ -1,43 +1,49 @@
+from typing import Any
+
 import pandas as pd
 
 
-def _extract_facts(facts: dict, revenue_tag: str, currency: str, min_days: int, max_days: int
-)-> pd.DataFrame:
+def extract_facts(facts: dict[str, Any], revenue_tag: str, currency: str)-> pd.DataFrame:
     tag_data = facts["facts"]["us-gaap"].get(revenue_tag)
     if tag_data is None:
         raise KeyError(f"Tag {revenue_tag} not found in companyfacts.")
     entries = tag_data["units"].get(currency, [])
-    columns = ["period_end", "period_start", "value", "form", "filed", "fy", "fp", "accn"]
+    columns = ["period_end", "period_start","duration", "value", "form", "filed", "fy", "fp", "accn"]
     rows = []
     for e in entries:
         if not e.get("start") or not e.get("end"):
             continue
-        duration = (pd.Timestamp(e["end"]) - pd.Timestamp(e["start"])).days
-        if min_days <= duration <= max_days:
-            rows.append({
-                "period_end": pd.Timestamp(e["end"]),
-                "period_start": pd.Timestamp(e["start"]),
-                "value": e["val"],
-                "form": e.get("form"),
-                "filed": pd.Timestamp(e["filed"]),
-                "fy": e.get("fy"),
-                "fp": e.get("fp"),
-                "accn": e.get("accn"),
-            })
+        rows.append({
+            "period_end": pd.Timestamp(e["end"]),
+            "period_start": pd.Timestamp(e["start"]),
+            "duration":(pd.Timestamp(e["end"]) - pd.Timestamp(e["start"])).days, 
+            "value": e["val"],
+            "form": e.get("form"),
+            "filed": pd.Timestamp(e["filed"]),
+            "fy": e.get("fy"),
+            "fp": e.get("fp"),
+            "accn": e.get("accn"),
+            "derived": False,
+        })
     df = pd.DataFrame(rows, columns=columns)
-    df = (df.sort_values("filed")
-          .drop_duplicates(subset=["period_end"], keep="last")
-          .sort_values("period_end")
-          .reset_index(drop=True))
     return df
 
 
-def extract_quarterly_revenue(facts: dict, revenue_tag: str, currency: str) -> pd.DataFrame:
-    return _extract_facts(facts, revenue_tag, currency, 80, 100)
+def _dedupe_latest(df: pd.DataFrame) -> pd.DataFrame:
+    return (df.sort_values("filed")
+            .drop_duplicates(subset=["period_end"], keep="last")
+            .sort_values("period_end")
+            .reset_index(drop=True))
+
+
+def quarterly_facts(facts: pd.DataFrame) -> pd.DataFrame:
+    mask = (facts["duration"] >= 80) & (facts["duration"] <= 100)
+    return _dedupe_latest(facts[mask])   
     
 
-def extract_annual_revenue(facts: dict, revenue_tag: str, currency: str) -> pd.DataFrame:
-    return _extract_facts(facts, revenue_tag, currency, 350, 380)
+def annual_facts(facts: pd.DataFrame) -> pd.DataFrame:
+    mask = (facts["duration"] >= 350) & (facts["duration"] <= 380)
+    return _dedupe_latest(facts[mask])
 
 
 def derive_q4_revenue(quarterly: pd.DataFrame, annual: pd.DataFrame) -> pd.DataFrame:
@@ -46,16 +52,18 @@ def derive_q4_revenue(quarterly: pd.DataFrame, annual: pd.DataFrame) -> pd.DataF
     derived_rows = []
 
     for _, ann in annual.iterrows():
-        mask = (quarterly["period_start"] >= ann["period_start"]) &(quarterly["period_end"] <= ann["period_end"])
+        mask = (quarterly["period_start"] >= ann["period_start"]) & (quarterly["period_end"] <= ann["period_end"])
         quarters_for_fy = quarterly[mask]
         if len(quarters_for_fy) != 3:
             continue
         q4_value = ann["value"] - quarters_for_fy["value"].sum()
+        q4_start = quarters_for_fy["period_end"].max() + pd.Timedelta(days=1)
         if q4_value <= 0:
             continue
         derived_rows.append({
             "period_end": ann["period_end"],
-            "period_start": ann["period_start"],
+            "period_start": q4_start,
+            "duration": (ann["period_end"] - q4_start).days,
             "value": q4_value,
             "form": ann["form"],
             "filed": ann["filed"],
