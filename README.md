@@ -9,6 +9,19 @@ or in other parts of this project when the project evolves.
 
 ## How to use
 
+### Set up
+
+Requires Python 3.11 or newer. From the project root:
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+The editable install puts src/ on the path, so run.py can import the package.
+It also installs pytest, ruff and mypy.
+
+
 ### Configure the target company in config.yaml:
 
 ```yaml
@@ -29,17 +42,6 @@ history_quarters: 8
 - `unit`: unit of measurement for the xbrl_tag, changes depending on what you want to fetch
 - `history_quarters`: number of quarters you want to include. returns the N most recent quarters
 
-### Set up
-
-Requires Python 3.11 or newer. From the project root:
-
-```
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-```
-The editable install puts src/ on the path, so run.py can import the package.
-It also installs pytest, ruff and mypy.
 
 ### Run the program:
 
