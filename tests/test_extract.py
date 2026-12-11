@@ -3,13 +3,14 @@ import pytest
 
 from edgar_data_pipeline.extract import (
     annual_facts,
-    derive_q4_revenue,
+    derive_q4_facts,
     extract_facts,
     quarterly_facts,
 )
 
-REVENUE_TAG = "RevenueFromContractWithCustomerExcludingAssessedTax"
-CURRENCY = "USD"
+TAXONOMY = "us-gaap"
+XBRL_TAG = "RevenueFromContractWithCustomerExcludingAssessedTax"
+UNIT = "USD"
 
 
 @pytest.fixture(scope="module")
@@ -27,7 +28,7 @@ def facts():
 
 @pytest.fixture(scope="module")
 def all_facts(facts):
-    return extract_facts(facts, REVENUE_TAG, CURRENCY)
+    return extract_facts(facts, TAXONOMY, XBRL_TAG, UNIT)
 
 
 @pytest.fixture(scope="module")
@@ -42,7 +43,7 @@ def annual(all_facts):
 
 @pytest.fixture(scope="module")
 def combined(quarterly, annual):
-    return derive_q4_revenue(quarterly, annual)
+    return derive_q4_facts(quarterly, annual)
 
 
 def test_extract_returns_rows(all_facts):

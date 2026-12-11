@@ -3,12 +3,15 @@ from typing import Any
 import pandas as pd
 
 
-def extract_facts(facts: dict[str, Any], revenue_tag: str, currency: str)-> pd.DataFrame:
-    tag_data = facts["facts"]["us-gaap"].get(revenue_tag)
+def extract_facts(facts: dict[str, Any], taxonomy: str, xbrl_tag: str, unit: str)-> pd.DataFrame:
+    taxonomy_data = facts["facts"].get(taxonomy)
+    if taxonomy_data is None:
+        raise KeyError(f"taxonomy {taxonomy} not found in companyfacts")
+    tag_data = taxonomy_data.get(xbrl_tag)
     if tag_data is None:
-        raise KeyError(f"Tag {revenue_tag} not found in companyfacts.")
-    entries = tag_data["units"].get(currency, [])
-    columns = ["period_end", "period_start","duration", "value", "form", "filed", "fy", "fp", "accn"]
+        raise KeyError(f"Tag {xbrl_tag} not found in companyfacts.")
+    entries = tag_data["units"].get(unit, [])
+    columns = ["period_end", "period_start","duration", "value", "form", "filed", "fy", "fp", "accn", "derived"]
     rows = []
     for e in entries:
         if not e.get("start") or not e.get("end"):
@@ -16,7 +19,7 @@ def extract_facts(facts: dict[str, Any], revenue_tag: str, currency: str)-> pd.D
         rows.append({
             "period_end": pd.Timestamp(e["end"]),
             "period_start": pd.Timestamp(e["start"]),
-            "duration":(pd.Timestamp(e["end"]) - pd.Timestamp(e["start"])).days, 
+            "duration": (pd.Timestamp(e["end"]) - pd.Timestamp(e["start"])).days, 
             "value": e["val"],
             "form": e.get("form"),
             "filed": pd.Timestamp(e["filed"]),
@@ -46,9 +49,8 @@ def annual_facts(facts: pd.DataFrame) -> pd.DataFrame:
     return _dedupe_latest(facts[mask])
 
 
-def derive_q4_revenue(quarterly: pd.DataFrame, annual: pd.DataFrame) -> pd.DataFrame:
+def derive_q4_facts(quarterly: pd.DataFrame, annual: pd.DataFrame) -> pd.DataFrame:
     quarterly = quarterly.copy()
-    quarterly["derived"] = False
     derived_rows = []
 
     for _, ann in annual.iterrows():

@@ -1,10 +1,7 @@
 user_agent: "JohnOstrom ostrom.j.e@gmail.com"
-
-company: "Apple Inc."
 ticker: "AAPL"
 cik: "CIK0000320193"
-fiscal_year_end_month: 9
+taxonomy: "us-gaap"
+xbrl_tag: "RevenueFromContractWithCustomerExcludingAssessedTax"
+unit: "USD"
 history_quarters: 8
-revenue_tag: "RevenueFromContractWithCustomerExcludingAssessedTax"
-currency: "USD"
-
