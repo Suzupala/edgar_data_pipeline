@@ -8,6 +8,7 @@ from edgar_data_pipeline.extract import (
         annual_facts,
         derive_q4_facts,
         )
+from edgar_data_pipeline.validate import validate
 
 
 def load_config(path: str = "config.yaml") -> dict:
@@ -23,12 +24,12 @@ def main():
     annual = annual_facts(all_facts)
     combined = derive_q4_facts(quarterly, annual)
     combined = combined.tail(c["history_quarters"])
+    valid = validate(combined, c["history_quarters"])
 
     os.makedirs("output", exist_ok=True)
     ticker_lower = c["ticker"].lower()
     combined.to_csv(f"output/{ticker_lower}.csv", index=False)
     print(f"Wrote {len(combined)} quarters to output/{ticker_lower}.csv") 
-  
 
 if __name__ == "__main__":
     main()

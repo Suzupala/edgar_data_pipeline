@@ -7,6 +7,22 @@ While the project is primarily for learning purposes, it's built with the intent
 The functions are modular, and hopefully versatile enough to be useful in future projects, 
 or in other parts of this project when the project evolves.
 
+## Roadmap
+
+[x] Fetch and extract facts
+[x] Filter for quarterly facts
+[x] Filter for annual facts
+[x] Derive Q4 facts from FY-(Q1+Q2+Q3)
+[x] Refactor script to get arguments from config
+[x] End-to-end run.py, fetches facts defined by config, writes a .csv
+[x] Validate output before writing
+[ ] Test against different duration-tagged facts and companies with different filing tendencies
+[ ] Verify/enable support for ifrs-full taxonomy
+
+
+
+
+
 ## How to use
 
 ### Set up
