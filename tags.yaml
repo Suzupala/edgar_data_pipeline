@@ -1,0 +1,20 @@
+revenue:
+  - RevenueFromContractWithCustomerExcludingAssessedTax
+  - Revenues
+  - RevenueFromContractWithCustomerIncludingAssessedTax
+
+costs:
+  - CostOfGoodsAndServicesSold
+  - CostOfRevenue
+
+capex:
+  - PaymentsToAcquirePropertyPlantAndEquipment
+  - PaymentsToAcquireProductiveAssets
+
+depreciation_amortization:
+  - DepreciationDepletionAndAmortization
+  - Depreciation
+  - AmortizationOfIntangibleAssets
+
+rnd:
+  - ResearchAndDevelopmentExpense

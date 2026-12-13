@@ -1,7 +1,7 @@
 # edgar-data-pipeline
 
 A personal project built to learn pandas and Python by accomplishing a real-world task.
-The program pulls financial data out of SEC EDGAR and turns it into a clean csv.
+The program pulls financial data out of SEC EDGAR and turns it into a clean CSV.
 
 While the project is primarily for learning purposes, it's built with the intent to be useful.
 The functions are modular, and hopefully versatile enough to be useful in future projects, 
@@ -9,6 +9,7 @@ or in other parts of this project when the project evolves.
 
 ## Roadmap
 
+### Foundation
 [x] Fetch and extract facts
 [x] Filter for quarterly facts
 [x] Filter for annual facts
@@ -18,9 +19,9 @@ or in other parts of this project when the project evolves.
 [x] Validate output before writing
 [ ] Test against different duration-tagged facts and companies with different filing tendencies
 [ ] Verify/enable support for ifrs-full taxonomy
-
-
-
+### Build
+[ ] Excel history tab generated from the CSV
+[ ] Batch mode. Companies x tags matrix fetch with a long format output
 
 
 ## How to use
@@ -65,7 +66,7 @@ history_quarters: 8
 python run.py
 ```
 Output is written to output/<ticker>.csv, and output folder is created if it doesn't exist.
-If you rerun the program using the same ticker, the old .csv will be overwritten. Use different tickers for multiple files. 
+If you rerun the program using the same ticker, the old .csv will be overwritten. Use different tickers for multiple files.A validation report prints before the CSV is written. Failures don't block the write, the file is still produced so the flagged rows can be inspected. 
 
 ## Data flow
 
@@ -74,7 +75,8 @@ If you rerun the program using the same ticker, the old .csv will be overwritten
 3. **Extract** — the raw JSON is parsed into a single DataFrame of every duration-tagged fact, with a `duration` column.
 4. **Slice** — the DataFrame is split into quarterly (~90-day) and annual (~365-day) facts, each deduped to the latest filing per period.
 5. **Derive** — each fiscal year's missing Q4 is computed as `annual − (Q1 + Q2 + Q3)` and flagged `derived = True`.
-6. **Write** — the series is trimmed to the most recent N quarters and written to `output/<ticker>.csv`.
+6. **Validate** — the series is checked for duplicate periods, gaps, durations, and negative values.
+7. **Write** — the series is trimmed to the most recent N quarters and written to `output/<ticker>.csv`.
 
 ## Output
 

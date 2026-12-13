@@ -3,6 +3,8 @@ import os
 import urllib.request
 from typing import Any
 
+from edgar_data_pipeline.errors import CikNotFoundError
+
 CACHE_DIR = "cache"
 
 
@@ -19,8 +21,13 @@ def fetch_companyfacts(cik: str, user_agent: str, force: bool = False) -> dict[s
             return cached
     url = f"https://data.sec.gov/api/xbrl/companyfacts/{cik}.json"
     req = urllib.request.Request(url, headers={"User-Agent": user_agent})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data: dict[str, Any] = json.load(resp)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data: dict[str, Any] = json.load(resp)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            raise CikNotFoundError(cik) from e
+        raise
     with open(path, "w") as f:
         json.dump(data, f)
     return data

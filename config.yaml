@@ -4,4 +4,4 @@ cik: "CIK0000320193"
 taxonomy: "us-gaap"
 xbrl_tag: "RevenueFromContractWithCustomerExcludingAssessedTax"
 unit: "USD"
-history_quarters: 8
+history_quarters: 30

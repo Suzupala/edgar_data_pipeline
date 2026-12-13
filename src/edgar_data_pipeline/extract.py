@@ -2,15 +2,20 @@ from typing import Any
 
 import pandas as pd
 
+from edgar_data_pipeline.errors import TagNotFoundError, TaxonomyNotFoundError, UnitNotFoundError
+
 
 def extract_facts(facts: dict[str, Any], taxonomy: str, xbrl_tag: str, unit: str)-> pd.DataFrame:
     taxonomy_data = facts["facts"].get(taxonomy)
     if taxonomy_data is None:
-        raise KeyError(f"taxonomy {taxonomy} not found in companyfacts")
+        raise TaxonomyNotFoundError(taxonomy)
     tag_data = taxonomy_data.get(xbrl_tag)
     if tag_data is None:
-        raise KeyError(f"Tag {xbrl_tag} not found in companyfacts.")
-    entries = tag_data["units"].get(unit, [])
+        raise TagNotFoundError(xbrl_tag, taxonomy)
+    units = tag_data["units"]
+    if unit not in units:
+        raise UnitNotFoundError(unit, list(units.keys()))
+    entries = units[unit]
     columns = ["period_end", "period_start","duration", "value", "form", "filed", "fy", "fp", "accn", "derived"]
     rows = []
     for e in entries:
