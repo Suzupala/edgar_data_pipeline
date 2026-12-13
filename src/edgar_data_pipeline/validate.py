@@ -30,14 +30,17 @@ def _check_sorted(df: pd.DataFrame) -> list[str]:
 def _check_continuity(df: pd.DataFrame) -> list[str]:
     s = df.sort_values("period_end")
     prev_end = s["period_end"].shift(1)
-    days_off = (s["period_start"] - prev_end).dt.days - 1
-    bad = days_off.abs() > 1
+    days_off = ((s["period_start"] - prev_end).dt.days - 1).astype("Int64")
+    bad = days_off != 0
     bad.iloc[0] = False
     if not bad.any():
         return []
     rows = s.index[bad].tolist()
     values = days_off[bad].tolist()
-    return [f"Fiscal periods don't chain around the quarters on rows {rows}: off by {values} days"]
+    pairs = sorted(zip(rows, values))
+    rows_sorted = [r for r, _ in pairs]
+    values_sorted = [v for _, v in pairs]
+    return [f"Fiscal periods don't chain on rows {rows_sorted}: off by {values_sorted} days"]
 
     
 
